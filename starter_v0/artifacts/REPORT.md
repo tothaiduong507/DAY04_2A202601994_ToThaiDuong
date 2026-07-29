@@ -58,7 +58,7 @@ Bảng dưới đây sync trực tiếp với `starter_v0/artifacts/tools.yaml` 
 | lookup | Tra cứu thông tin trên internet theo truy vấn | không |
 | fetch | Đọc nội dung trực tiếp từ một URL | không |
 | format | Trình bày dữ liệu đã thu thập thành markdown digest dễ đọc | không |
-| summarize | Tóm tắt nội dung đã thu thập (ví dụ: trang web, bài viết, transcript) thành bullet / đoạn ngắn | không (đã sửa tên từ "summerize") |
+| summarize | Tóm tắt nội dung đã thu thập (ví dụ: trang web, bài viết, transcript) thành bullet / đoạn ngắn | có |
 | send | Gửi một đoạn văn bản đi, ví dụ qua Telegram | không |
 | policy | Tìm kiếm trong tài liệu chính sách nội bộ | không |
 | papers | Tìm bài báo khoa học trên arXiv | không |
