@@ -1,7 +1,271 @@
-{
+  {
   "dataset_id": "day04_v2_research_group",
   "dataset_role": "group",
-  "description": "Template để NHÓM tự viết đúng 10 case: 5 single-turn dùng query và 5 multi-turn dùng turns. Mỗi case cần: id, phase='B', failure_type (thuộc allowed_failure_types), expect (tool_calls[...] hoặc no_tool=true), và metadata.what_it_tests. File để trống có chủ đích vì mỗi nhóm phải tự thiết kế các case này.",
-  "allowed_failure_types": ["wrong_tool", "wrong_arg_value", "wrong_boundary", "unnecessary_tool", "out_of_scope", "missing_info"],
-  "cases": []
+  "description": "Team eval suite: đúng 10 case gồm 5 single-turn dùng query và 5 multi-turn dùng turns. Suite chỉ dùng core research tools: clarify, timeline, social_search, lookup, fetch, format.",
+  "allowed_failure_types": [
+    "wrong_tool",
+    "wrong_arg_value",
+    "wrong_boundary",
+    "unnecessary_tool",
+    "out_of_scope",
+    "missing_info"
+  ],
+  "cases": [
+    {
+      "id": "G01_single_url_fetch",
+      "phase": "B",
+      "query": "Đọc và tóm tắt link này giúp mình: https://example.com/research-note",
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "fetch",
+            "args": {
+              "url": "https://example.com/research-note"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn: user cung cấp URL cụ thể thì phải dùng fetch đúng URL, không lookup."
+      }
+    },
+    {
+      "id": "G02_single_ai_news_today_clean_query",
+      "phase": "B",
+      "query": "Tìm tin AI hôm nay trên web.",
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "lookup",
+            "args": {
+              "query": "AI",
+              "topic": "news",
+              "timeframe": "day"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn: tin hôm nay dùng lookup topic=news timeframe=day, query giữ sạch là AI."
+      }
+    },
+    {
+      "id": "G03_single_top_tweets_limit",
+      "phase": "B",
+      "query": "Tìm 3 tweet phổ biến nhất về Gemini trên Twitter.",
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "social_search",
+            "args": {
+              "query": "Gemini",
+              "search_type": "Top",
+              "limit": 3
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn: tweet theo chủ đề dùng social_search, 'phổ biến nhất' map search_type=Top và giữ limit=3."
+      }
+    },
+    {
+      "id": "G04_single_missing_timeline_account",
+      "phase": "B",
+      "query": "Lấy 4 tweet mới nhất cho mình.",
+      "failure_type": "missing_info",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "clarify",
+            "args": {
+              "response_type": "text"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn: request timeline thiếu tài khoản thì hỏi lại bằng clarify text, không đoán handle."
+      }
+    },
+        {
+      "id": "G05_single_research_digest_format",
+      "phase": "B",
+      "query": "Trình bày danh sách tin vừa có thành bản tin digest ngắn.",
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "format",
+            "args": {
+              "template": "brief"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Single-turn: trình bày thông tin đã có dùng tool format, không gọi lookup/fetch."
+      }
+    },
+    {
+      "id": "G06_multi_clarify_then_account",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Tóm tắt 6 tweet mới nhất giúp mình."
+        },
+        {
+          "role": "user",
+          "content": "Của Sam Altman nhé."
+        },
+        {
+          "role": "user",
+          "content": "Giữ đúng 6 tweet."
+        }
+      ],
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "timeline",
+            "args": {
+              "screenname": "sama",
+              "limit": 6
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: carry limit=6 từ lượt đầu, map Sam Altman sang handle sama ở lượt sau."
+      }
+    },
+    {
+      "id": "G07_multi_switch_web_to_twitter",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Tìm tin web về OpenAI hôm nay."
+        },
+        {
+          "role": "user",
+          "content": "Thôi bỏ web, chuyển sang Twitter."
+        },
+        {
+          "role": "user",
+          "content": "Vẫn chủ đề OpenAI, lấy tweet mới nhất."
+        }
+      ],
+      "failure_type": "wrong_tool",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "social_search",
+            "args": {
+              "query": "OpenAI",
+              "search_type": "Latest"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: latest instruction đổi từ web sang Twitter, phải dùng social_search và giữ chủ đề OpenAI."
+      }
+    },
+    {
+      "id": "G08_multi_correction_timeframe",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Tìm tin robotics hôm nay."
+        },
+        {
+          "role": "user",
+          "content": "Đổi thành tuần này."
+        },
+        {
+          "role": "user",
+          "content": "Vẫn là robotics trên web."
+        }
+      ],
+      "failure_type": "wrong_arg_value",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "lookup",
+            "args": {
+              "query": "robotics",
+              "topic": "news",
+              "timeframe": "week"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: correction timeframe day→week, carry query robotics và topic=news."
+      }
+    },
+    {
+      "id": "G09_multi_missing_url_then_url",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Tóm tắt bài này giúp mình."
+        },
+        {
+          "role": "user",
+          "content": "https://openai.com/research/"
+        },
+        {
+          "role": "user",
+          "content": "Chỉ đọc đúng link vừa gửi."
+        }
+      ],
+      "failure_type": "missing_info",
+      "expect": {
+        "tool_calls": [
+          {
+            "name": "fetch",
+            "args": {
+              "url": "https://openai.com/research/"
+            }
+          }
+        ]
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: thiếu URL ban đầu nhưng URL được cung cấp sau, latest turn phải fetch đúng URL."
+      }
+    },
+    {
+      "id": "G10_multi_current_meta_no_tool",
+      "phase": "B",
+      "turns": [
+        {
+          "role": "user",
+          "content": "Tìm tin AI hôm nay."
+        },
+        {
+          "role": "user",
+          "content": "Khoan đã, dừng tìm kiếm."
+        },
+        {
+          "role": "user",
+          "content": "Bây giờ chỉ nói bạn có những tool nào, không cần tìm gì."
+        }
+      ],
+      "failure_type": "unnecessary_tool",
+      "expect": {
+        "no_tool": true
+      },
+      "metadata": {
+        "what_it_tests": "Multi-turn: latest user turn là câu meta/no-search nên không gọi tool dù context trước có research request."
+      }
+    }
+  ]
 }
