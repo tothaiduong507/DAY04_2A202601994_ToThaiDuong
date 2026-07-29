@@ -126,10 +126,26 @@ Các lỗi trích từ trường `result.failure_type`, `result.observed_mismatc
 
 ## B3. Team eval cases
 
-File `starter_v0/data/eval_group.json` hiện vẫn trống theo template starter; đây là yêu cầu nhóm phải tự viết 10 case (5 single-turn + 5 multi-turn). Nếu chưa commit cases, phần này hãy liệt kê 10 case tóm tắt hoặc note trạng thái:
+List the 10 cases added to `data/eval_group.json`:
 
-- Trạng thái hiện tại: `starter_v0/data/eval_group.json` chưa có case do team thêm.
-- Hành động: hoàn thiện 10 case theo schema (id, phase="B", failure_type, expect, metadata.what_it_tests) và commit vào repo trước khi nộp.
+- 5 single-turn
+- 5 multi-turn
+
+This section is for the mandatory team-authored eval set. Optional built-ins do
+not belong here.
+
+| Case ID | What It Tests | Expected Tool/Behavior | Result |
+|---|---|---|---|
+| G01_single_url_fetch | Single-turn: user cung cấp URL cụ thể thì phải dùng fetch đúng URL, không lookup. | `fetch(url="https://example.com/research-note")` | PASS |
+| G02_single_ai_news_today_clean_query | Single-turn: tin hôm nay dùng lookup topic=news timeframe=day, query giữ sạch là AI. | `lookup(query="AI", topic="news", timeframe="day")` | PASS |
+| G03_single_top_tweets_limit | Single-turn: tweet theo chủ đề dùng social_search, 'phổ biến nhất' map search_type=Top và giữ limit=3. | `social_search(query="Gemini", search_type="Top", limit=3)` | PASS |
+| G04_single_missing_timeline_account | Single-turn: request timeline thiếu tài khoản thì hỏi lại bằng clarify text, không đoán handle. | `clarify(response_type="text")` | PASS |
+| G05_single_research_digest_format | Single-turn: trình bày thông tin đã có dùng tool format, không gọi lookup/fetch. | `format(template="brief")` | PASS |
+| G06_multi_clarify_then_account | Multi-turn: carry limit=6 từ lượt đầu, map Sam Altman sang handle sama ở lượt sau. | `timeline(screenname="sama", limit=6)` | PASS |
+| G07_multi_switch_web_to_twitter | Multi-turn: latest instruction đổi từ web sang Twitter, phải dùng social_search và giữ chủ đề OpenAI. | `social_search(query="OpenAI", search_type="Latest")` | PASS |
+| G08_multi_correction_timeframe | Multi-turn: correction timeframe day→week, carry query robotics và topic=news. | `lookup(query="robotics", topic="news", timeframe="week")` | PASS |
+| G09_multi_missing_url_then_url | Multi-turn: thiếu URL ban đầu nhưng URL được cung cấp sau, latest turn phải fetch đúng URL. | `fetch(url="https://openai.com/research/")` | PASS |
+| G10_multi_current_meta_no_tool | Multi-turn: latest user turn là câu meta/no-search nên không gọi tool dù context trước có research request. | No tool call (Trả lời trực tiếp) | PASS |
 
 ## B4. Live chat evidence
 
