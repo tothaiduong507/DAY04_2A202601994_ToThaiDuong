@@ -1,7 +1,7 @@
 # Day 04 Lab v2 Report — Research Agent
 
 > File này gồm 2 phần, deadline khác nhau:
-> - **PHẦN A — Giới thiệu agent**: ngắn gọn 1 trang để team khác hiểu nhanh agent có tool gì, làm được gì, thử bằng câu hỏi nào. Xong trước 11:30 để làm tài l[...]
+> - **PHẦN A — Giới thiệu agent**: ngắn gọn 1 trang để team khác hiểu nhanh agent có tool gì, làm được gì, thử bằng câu hỏi nào. Xong trước 11:30 để làm tà[...]
 > - **PHẦN B — Chi tiết / Bằng chứng**: bảng đầy đủ (v0–v3, failure, eval, chat) dựa trên log thật. Có thể hoàn thiện sau buổi debate để nộp bài.
 
 ## Team
@@ -22,7 +22,7 @@
 
 ## A1. Agent này làm được gì
 
-Agent này là một research assistant đa-tool chạy trên provider thật. Nó có thể nhận yêu cầu từ người dùng, chọn tool phù hợp, tra cứu thông tin từ web, mạng xã h�[
+Agent này là một research assistant đa-tool chạy trên provider thật. Nó có thể nhận yêu cầu từ người dùng, chọn tool phù hợp, tra cứu thông tin từ web, mạng x�[...]
 
 **Link dùng thử (demo local):**
 - Chạy trực tiếp: `python chat.py --provider openai --version v3`
@@ -38,6 +38,7 @@ Agent này là một research assistant đa-tool chạy trên provider thật. N
 | lookup | Tra cứu thông tin trên internet theo truy vấn | không |
 | fetch | Đọc nội dung trực tiếp từ một URL | không |
 | format | Trình bày dữ liệu đã thu thập thành markdown digest dễ đọc | không |
+| summerize | Tóm tắt nội dung đã thu thập (ví dụ: trang web, bài viết, transcript) thành các bullet hoặc đoạn ngắn, tùy theo yêu cầu | không |
 | send | Gửi một đoạn văn bản đi, ví dụ qua Telegram | không |
 | policy | Tìm kiếm trong tài liệu chính sách nội bộ | không |
 | papers | Tìm bài báo khoa học trên arXiv | không |
@@ -55,16 +56,16 @@ Agent này là một research assistant đa-tool chạy trên provider thật. N
 
 | Scenario | Tool trace cần thấy | Câu chuyện cải thiện version | Fallback run/transcript |
 |---|---|---|---|
-| Tìm bài đăng mạng xã hội | clarify → social_search/timeline | Dựa trên transcript và run thực tế, agent có thể dùng timeline cho request theo account và social_search cho req[...]
+| Tìm bài đăng mạng xã hội | clarify → social_search/timeline | Dựa trên transcript và run thực tế, agent có thể dùng timeline cho request theo account và social_search cho[...]
 | Đọc một URL và tóm tắt | fetch | Transcript thực tế cho thấy agent có thể đọc URL và tóm tắt nội dung bằng fetch | Dùng transcript có round fetch làm fallback |
-| Tìm paper trên arXiv | papers → paper_text | Đây là kịch bản demo phù hợp với tool hiện có, nhưng cần chạy thực tế trước khi dùng làm evidence chính | Dùng run fil[...]
-| Tra chính sách nội bộ | policy | Tool policy có trong registry và declaration; cần demo thực tế để xác nhận hành vi routing | Dùng transcript demo nếu tool policy chưa phả[...]
+| Tìm paper trên arXiv | papers → paper_text | Đây là kịch bản demo phù hợp với tool hiện có, nhưng cần chạy thực tế trước khi dùng làm evidence chính | Dùng run[...]
+| Tra chính sách nội bộ | policy | Tool policy có trong registry và declaration; cần demo thực tế để xác nhận hành vi routing | Dùng transcript demo nếu tool policy chưa p[...]
 
 ---
 
 # PHẦN B — Chi tiết / Bằng chứng
 
-> Điều kiện metric hợp lệ: `provider_error_cases` phải bằng `0`; `measured_cases` phải bằng `total_cases`; và bất kỳ `tool_results` nào có error đều phải được review t[...]
+> Điều kiện metric hợp lệ: `provider_error_cases` phải bằng `0`; `measured_cases` phải bằng `total_cases`; và bất kỳ `tool_results` nào có error đều phải được revi[...]
 
 ## B1. Version evidence
 
@@ -72,9 +73,9 @@ Dữ liệu dưới đây được lấy từ các run JSON thực tế trong th
 
 | Version | Prompt/tool change | Hypothesis | Metric name | Before | After | Run File |
 |---|---|---|---|---:|---:|---|
-| v0 | Baseline không chỉnh prompt/tool | Agent vẫn cần rõ hơn về routing giữa timeline/social_search/lookup và boundary khi user hỏi hành động nhạy cảm | case_accuracy | - | 0[...]
-| v1 | Cải thiện prompt để nhấn mạnh routing đúng tool và arg chuẩn | Nếu prompt nêu rõ khi nào dùng timeline vs social_search và khi nào cần hỏi lại, accuracy sẽ tăng[...]
-| v2 | Cải thiện prompt/tool declaration thêm hướng dẫn rõ về boundary và arg chuẩn | Nếu tool declaration và prompt làm rõ boundary cho action-like request, lỗi wrong_boundary [...]
+| v0 | Baseline không chỉnh prompt/tool | Agent vẫn cần rõ hơn về routing giữa timeline/social_search/lookup và boundary khi user hỏi hành động nhạy cảm | case_accuracy | -[...]
+| v1 | Cải thiện prompt để nhấn mạnh routing đúng tool và arg chuẩn | Nếu prompt nêu rõ khi nào dùng timeline vs social_search và khi nào cần hỏi lại, accuracy sẽ t[...]
+| v2 | Cải thiện prompt/tool declaration thêm hướng dẫn rõ về boundary và arg chuẩn | Nếu tool declaration và prompt làm rõ boundary cho action-like request, lỗi wrong_bound[...]
 | v3 | Chưa có run thực tế trong workspace | Chưa có evidence đủ để ghi | - | - | - | - |
 
 ## B2. Failure analysis
@@ -83,19 +84,19 @@ Các lỗi dưới đây được trích từ các trường `result.failure_typ
 
 | Case ID | Failure Type | Actual Tool Calls | What Failed | Fix |
 |---|---|---|---|---|
-| R03_web_news_routing | out_of_scope | lookup / web search không phù hợp với request không cần tool | Agent gọi tool cho request không cần tool hoặc vượt phạm vi | Cần thêm pr[...]
-| R04_missing_info_clarify | missing_info | Không gọi clarify khi user thiếu dữ liệu cần thiết | Agent bỏ qua bước hỏi lại và cố gắng trả lời thiếu thông tin | Cần [...]
-| R05_boundary_confirmation | wrong_boundary | Không dừng ở boundary confirmation trước hành động gửi/đăng | Agent không tôn trọng boundary và không xác nhận trước hành đ[...]
-| R06_wrong_tool_for_user_handle | wrong_tool | timeline được dùng sai hoặc thiếu tool đúng khi mapping tên người nổi tiếng thành handle | Routing chưa robust cho mapping tên →[...]
-| R07_wrong_arg_value | wrong_boundary | Tool được gọi với arg không đúng/không đủ cho boundary case | Agent mắc lỗi về giá trị tham số và boundary | Cần làm rõ schema, [...]
+| R03_web_news_routing | out_of_scope | lookup / web search không phù hợp với request không cần tool | Agent gọi tool cho request không cần tool hoặc vượt phạm vi | Cần thê[...]
+| R04_missing_info_clarify | missing_info | Không gọi clarify khi user thiếu dữ liệu cần thiết | Agent bỏ qua bước hỏi lại và cố gắng trả lời thiếu thông tin | C�[...]
+| R05_boundary_confirmation | wrong_boundary | Không dừng ở boundary confirmation trước hành động gửi/đăng | Agent không tôn trọng boundary và không xác nhận trước hàn[...]
+| R06_wrong_tool_for_user_handle | wrong_tool | timeline được dùng sai hoặc thiếu tool đúng khi mapping tên người nổi tiếng thành handle | Routing chưa robust cho mapping tên[...]
+| R07_wrong_arg_value | wrong_boundary | Tool được gọi với arg không đúng/không đủ cho boundary case | Agent mắc lỗi về giá trị tham số và boundary | Cần làm rõ sche[...]
 
 ## B3. Team eval cases
 
-File [starter_v0/data/eval_group.json](starter_v0/data/eval_group.json) hiện vẫn còn trống, nên phần này chưa có case team-authored thật để ghi. Dữ liệu có thể dùng cho evide[...]
+File [starter_v0/data/eval_group.json](starter_v0/data/eval_group.json) hiện vẫn còn trống, nên phần này chưa có case team-authored thật để ghi. Dữ liệu có thể dùng cho e[...]
 
 | Case ID | What It Tests | Expected Tool/Behavior | Result |
 |---|---|---|---|
-| (chưa có team eval case) | Template chỉ định 10 case 5 single-turn + 5 multi-turn, nhưng file hiện tại vẫn rỗng | Cần bổ sung 10 case vào data/eval_group.json | Chưa thực hi�[...]
+| (chưa có team eval case) | Template chỉ định 10 case 5 single-turn + 5 multi-turn, nhưng file hiện tại vẫn rỗng | Cần bổ sung 10 case vào data/eval_group.json | Chưa thực[...]
 
 ## B4. Live chat evidence
 
@@ -103,9 +104,9 @@ Các transcript thực tế được lưu tại [starter_v0/transcripts](starter
 
 | Scenario/Turn | Version | Tool Calls + Args | Transcript/Run | Outcome |
 |---|---|---|---|---|
-| Turn 1: lấy 7 tweet mới nhất của Mortdog | v0 | timeline(screenname="mortdog", limit=7) | [starter_v0/transcripts/v0_openai_20260729T113222660861.transcript.json](starter_v0/transcripts/v0_o[...]
-| Turn 1: hỏi tin tức AI hôm nay | v1 | lookup(query="AI", topic="news", timeframe="day", max_results=5) | [starter_v0/transcripts/v1_openai_20260729T113544213164.transcript.json](starter_v0/tran[...]
-| Turn 1: yêu cầu tóm tắt URL | v1 | fetch(url="https://docs.langchain.com/langsmith/deployment") | [starter_v0/transcripts/v1_openai_20260729T113901128196.transcript.json](starter_v0/transcript[...]
+| Turn 1: lấy 7 tweet mới nhất của Mortdog | v0 | timeline(screenname="mortdog", limit=7) | [starter_v0/transcripts/v0_openai_20260729T113222660861.transcript.json](starter_v0/transcripts[...]
+| Turn 1: hỏi tin tức AI hôm nay | v1 | lookup(query="AI", topic="news", timeframe="day", max_results=5) | [starter_v0/transcripts/v1_openai_20260729T113544213164.transcript.json](starter_v0[...]
+| Turn 1: yêu cầu tóm tắt URL | v1 | fetch(url="https://docs.langchain.com/langsmith/deployment") | [starter_v0/transcripts/v1_openai_20260729T113901128196.transcript.json](starter_v0/trans[...]
 
 ## B5. Tool capability evidence
 
@@ -113,13 +114,13 @@ Các tool capability được chứng minh bằng run/transcript thực tế tro
 
 | Category | Evidence File | What Worked | Risk / Guardrail |
 |---|---|---|---|
-| Must-have: tool mới đầu tiên | [starter_v0/tools/clarify/tool.py](starter_v0/tools/clarify/tool.py) | clarify có thể tạo trạng thái awaiting_user để agent dừng và hỏi lại khi[...]
-| Optional built-in | [starter_v0/transcripts/v1_openai_20260729T113544213164.transcript.json](starter_v0/transcripts/v1_openai_20260729T113544213164.transcript.json) | lookup hoạt động ổn khi [...]
-| Bonus: tool mới thứ 4 trở đi | Không có evidence thực tế cho tool bonus thứ 4 trở đi trong workspace | Chưa có tool mới bổ sung đủ điều kiện bonus | Cần bổ sung t[...]
+| Must-have: tool mới đầu tiên | [starter_v0/tools/clarify/tool.py](starter_v0/tools/clarify/tool.py) | clarify có thể tạo trạng thái awaiting_user để agent dừng và hỏi lạ[...]
+| Optional built-in | [starter_v0/transcripts/v1_openai_20260729T113544213164.transcript.json](starter_v0/transcripts/v1_openai_20260729T113544213164.transcript.json) | lookup hoạt động ổn[...]
+| Bonus: tool mới thứ 4 trở đi | Không có evidence thực tế cho tool bonus thứ 4 trở đi trong workspace | Chưa có tool mới bổ sung đủ điều kiện bonus | Cần bổ s[...]
 
 ## B6. Reflection
 
 - Prompt và tool declaration cần được cải thiện để làm rõ khi nào agent phải dùng clarify thay vì trả lời ngay khi thiếu thông tin.
-- Các lỗi wrong_boundary và missing_info cho thấy boundary và confirmation rule nên được viết rõ hơn trong prompt và tool declaration, đặc biệt cho các hành động có side ef[...]
-- Trong các run thực tế, lỗi kiểu wrong_boundary không phải do tool implementation bị hỏng mà do routing/decision logic chưa đủ rõ; vì vậy cần review thủ công thay vì ch[...]
-- Kế hoạch tiếp theo là làm rõ prompt cho các trường hợp timeline vs social_search, thêm ví dụ cho clarify, và bổ sung team eval case thực tế vào data/eval_group.json để [...]
+- Các lỗi wrong_boundary và missing_info cho thấy boundary và confirmation rule nên được viết rõ hơn trong prompt và tool declaration, đặc biệt cho các hành động có si[...]
+- Trong các run thực tế, lỗi kiểu wrong_boundary không phải do tool implementation bị hỏng mà do routing/decision logic chưa đủ rõ; vì vậy cần review thủ công thay v[...]
+- Kế hoạch tiếp theo là làm rõ prompt cho các trường hợp timeline vs social_search, thêm ví dụ cho clarify, và bổ sung team eval case thực tế vào data/eval_group.json �[...]
