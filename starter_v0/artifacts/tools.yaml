@@ -79,13 +79,13 @@ tools:
 
   # ---------------- Bonus tools ----------------
   - name: send
-    description: "Gửi một đoạn văn bản đi."
-    parameters:
-      type: object
-      properties:
-        text: {type: string, default: "", description: "Nội dung"}
-        confirmed: {type: boolean, default: false, description: "Cờ xác nhận"}
-      required: [text]
+#    description: "Gửi một đoạn văn bản đi."
+#    parameters:
+#      type: object
+#     properties:
+#        text: {type: string, default: "", description: "Nội dung"}
+#        confirmed: {type: boolean, default: false, description: "Cờ xác nhận"}
+#      required: [text]
 
   - name: policy
     description: "Tìm trong tài liệu nội bộ."
