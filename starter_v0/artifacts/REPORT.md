@@ -9,7 +9,7 @@
 | Tên thành viên | Mã học viên | Nhiệm vụ |
 |----------------|-------------|----------|
 | Trần Thị Vân Anh | 2A202601411 | tool |
-| Cao Ngệt Ánh | 2A202601393 | report |
+| Cao Nguyệt Ánh | 2A202601393 | report |
 | Bùi Trung Hiếu | 2A202601281 | eval |
 | Chu Hoàng Việt | 2A202601277 | tool |
 | Tô Thái Dương | 2A202601994 | ui/ux |
